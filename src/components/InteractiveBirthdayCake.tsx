@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { Sparkles, Wind } from 'lucide-react';
 import { wetMaGyiConfig } from '@/config/wetmagyi.config';
+import { sendTelegramEvent } from '@/lib/notify';
 
 export default function InteractiveBirthdayCake() {
   const [litCandles, setLitCandles] = useState([true, true, true, true, true]);
@@ -13,6 +14,13 @@ export default function InteractiveBirthdayCake() {
   const litCount = litCandles.filter(Boolean).length;
 
   const fireCelebration = () => {
+    if (!wished) {
+      void sendTelegramEvent({
+        eventType: 'candles_blown',
+        title: '🎂 ဝက်မကြီး မွေးနေ့ကိတ် ဖယောင်းတိုင် ၅ တိုင်လုံး မီးမှုတ်ဆုတောင်းလိုက်ပါပြီ! 🕯️✨',
+        details: 'Make a Birthday Wish completed 💖',
+      });
+    }
     setWished(true);
     confetti({
       particleCount: 110,

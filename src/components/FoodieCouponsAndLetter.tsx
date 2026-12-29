@@ -5,15 +5,27 @@ import { motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { CheckCircle2, Gift, Heart, Send } from 'lucide-react';
 import { wetMaGyiConfig } from '@/config/wetmagyi.config';
+import { sendTelegramEvent } from '@/lib/notify';
 
 export default function FoodieCouponsAndLetter() {
   const [claimed, setClaimed] = useState<number[]>([]);
   const [reply, setReply] = useState('');
   const [sentReply, setSentReply] = useState('');
+  const [autoDelivered, setAutoDelivered] = useState(false);
+  const [sending, setSending] = useState(false);
 
   const handleClaim = (id: number) => {
     if (claimed.includes(id)) return;
     setClaimed((prev) => [...prev, id]);
+    const coupon = wetMaGyiConfig.coupons.find((c) => c.id === id);
+    if (coupon) {
+      void sendTelegramEvent({
+        eventType: 'coupon_claimed',
+        title: `🎟️ ဝက်မကြီး VIP မုန့်စားကူပွန် ယူလိုက်ပါပြီ!`,
+        message: `${coupon.emoji} ${coupon.title}`,
+        details: coupon.desc,
+      });
+    }
     confetti({
       particleCount: 45,
       spread: 65,
@@ -34,10 +46,28 @@ export default function FoodieCouponsAndLetter() {
     return `https://t.me/${wetMaGyiConfig.telegramUsername}?text=${encodeURIComponent(fullText)}`;
   };
 
-  const handleSend = (e: React.FormEvent) => {
+  const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleaned = reply.trim();
-    if (!cleaned) return;
+    if (!cleaned || sending) return;
+    setSending(true);
+    const claimedTitles = wetMaGyiConfig.coupons
+      .filter((c) => claimed.includes(c.id))
+      .map((c) => `${c.emoji} ${c.title}`);
+    const couponLine =
+      claimedTitles.length > 0
+        ? claimedTitles.join(', ')
+        : '🎂 မွေးနေ့ VIP ကူပွန် အကုန်လုံး ယူမယ်! ✨';
+
+    const ok = await sendTelegramEvent({
+      eventType: 'birthday_reply',
+      title: `🎂 Happy Birthday ပြန်စာ (${wetMaGyiConfig.recipientName} 🐷💖)`,
+      message: cleaned,
+      details: `🎟️ ယူထားသော ကူပွန် — ${couponLine}`,
+    });
+
+    setSending(false);
+    setAutoDelivered(ok);
     setSentReply(cleaned);
     confetti({
       particleCount: 70,
@@ -45,8 +75,10 @@ export default function FoodieCouponsAndLetter() {
       origin: { y: 0.7 },
       colors: ['#ff8fb1', '#fbbf24', '#f43f8e'],
     });
-    const tgUrl = buildTelegramUrl(cleaned);
-    window.open(tgUrl, '_blank', 'noopener,noreferrer');
+    if (!ok) {
+      const tgUrl = buildTelegramUrl(cleaned);
+      window.open(tgUrl, '_blank', 'noopener,noreferrer');
+    }
   };
 
   return (
@@ -135,20 +167,22 @@ export default function FoodieCouponsAndLetter() {
             <motion.div
               initial={{ opacity: 0, scale: 0.92 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="mt-4 rounded-2xl border border-pink-200 bg-pink-50/85 p-4 text-center space-y-3"
+              className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50/85 p-4 text-center space-y-3"
             >
-              <p className="text-xs font-extrabold text-rose-600">
-                ဝက်မကြီးရဲ့ မွေးနေ့ပြန်စာ အဆင်သင့်ဖြစ်ပါပြီ ♥
+              <p className="text-xs font-extrabold text-emerald-700">
+                {autoDelivered
+                  ? '✅ ဝက်ကြီး Telegram ဆီ အလိုအလျောက် ပို့ပြီးပါပြီ! 💌✈️'
+                  : 'ဝက်မကြီးရဲ့ မွေးနေ့ပြန်စာ အဆင်သင့်ဖြစ်ပါပြီ ♥'}
               </p>
               <p className="text-sm font-extrabold text-[#4a1530]">“{sentReply}”</p>
               <a
                 href={buildTelegramUrl(sentReply)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#229ED9] to-[#0ea5e9] px-5 py-3 text-xs font-extrabold text-white shadow-md shadow-sky-200 transition hover:brightness-105"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#229ED9] to-[#0ea5e9] px-5 py-2.5 text-[11px] font-extrabold text-white shadow-sm shadow-sky-200 transition hover:brightness-105"
               >
                 <Send className="h-3.5 w-3.5" />
-                ✈️ ဝက်ကြီး Telegram (@{wetMaGyiConfig.telegramUsername}) ဆီ တိုက်ရိုက်ပို့မယ် 💌
+                ✈️ ဝက်ကြီး Telegram Chat ဖွင့်ပြီး ထပ်ပြောမယ် 💌
               </a>
             </motion.div>
           ) : (
@@ -162,10 +196,11 @@ export default function FoodieCouponsAndLetter() {
               />
               <button
                 type="submit"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#229ED9] via-[#ec4899] to-[#f43f8e] px-6 py-3 text-xs font-extrabold text-white shadow-lg shadow-pink-200"
+                disabled={sending}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#229ED9] via-[#ec4899] to-[#f43f8e] px-6 py-3 text-xs font-extrabold text-white shadow-lg shadow-pink-200 disabled:opacity-65"
               >
                 <Send className="h-3.5 w-3.5" />
-                ဝက်ကြီး Telegram ဆီ ပြန်စာပို့လိုက်မယ် ✈️💌
+                {sending ? 'ပို့နေပါပြီ... ✈️' : 'ဝက်ကြီး Telegram ဆီ ပြန်စာပို့လိုက်မယ် ✈️💌'}
               </button>
             </form>
           )}

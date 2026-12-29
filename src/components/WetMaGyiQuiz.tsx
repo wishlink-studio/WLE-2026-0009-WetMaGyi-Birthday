@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { Award, CheckCircle2, Sparkles, ArrowRight } from 'lucide-react';
 import { wetMaGyiConfig } from '@/config/wetmagyi.config';
+import { sendTelegramEvent } from '@/lib/notify';
 
 export default function WetMaGyiQuiz() {
   const [step, setStep] = useState(0); // 0=Q1, 1=Q2 Slider, 2=Q3 Trick, 3=Diploma
@@ -218,6 +219,13 @@ export default function WetMaGyiQuiz() {
             <button
               type="button"
               onClick={() => {
+                if (!stamped) {
+                  void sendTelegramEvent({
+                    eventType: 'quiz_diploma',
+                    title: '🏆 ဝက်မကြီး Birthday Quiz A+ (100%) ရွှေတံဆိပ် ထုသိမ်းလိုက်ပါပြီ! 👑',
+                    details: 'Official Best Foodie Girlfriend & Soulmate Diploma Certified ✅',
+                  });
+                }
                 setStamped(true);
                 confetti({ particleCount: 80, spread: 80, origin: { y: 0.6 } });
               }}

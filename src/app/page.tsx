@@ -8,9 +8,19 @@ import InteractiveBirthdayCake from '@/components/InteractiveBirthdayCake';
 import FoodiePolaroidGallery from '@/components/FoodiePolaroidGallery';
 import WetMaGyiQuiz from '@/components/WetMaGyiQuiz';
 import FoodieCouponsAndLetter from '@/components/FoodieCouponsAndLetter';
+import { sendTelegramEvent } from '@/lib/notify';
 
 export default function WetMaGyiBirthdayPage() {
   const [opened, setOpened] = useState(false);
+
+  const handleUnlock = () => {
+    setOpened(true);
+    void sendTelegramEvent({
+      eventType: 'gate_opened',
+      title: '💖 ဝက်မကြီး မွေးနေ့လက်ဆောင် Website ဖွင့်ကြည့်နေပါပြီ! 🎂🐷',
+      details: 'Heart Gate ကို အောင်မြင်စွာ ဖွင့်ပြီး ဝင်ကြည့်လိုက်ပါပြီ ✨',
+    });
+  };
 
   return (
     <main className="relative min-h-screen w-full overflow-x-hidden">
@@ -18,7 +28,7 @@ export default function WetMaGyiBirthdayPage() {
 
       <AnimatePresence mode="wait">
         {!opened ? (
-          <BirthdayHeartGate key="gate" onUnlock={() => setOpened(true)} />
+          <BirthdayHeartGate key="gate" onUnlock={handleUnlock} />
         ) : (
           <motion.div
             key="bday-main"
