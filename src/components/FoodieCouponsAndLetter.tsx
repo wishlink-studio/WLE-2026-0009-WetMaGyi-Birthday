@@ -34,18 +34,6 @@ export default function FoodieCouponsAndLetter() {
     });
   };
 
-  const buildTelegramUrl = (message: string) => {
-    const claimedTitles = wetMaGyiConfig.coupons
-      .filter((c) => claimed.includes(c.id))
-      .map((c) => `${c.emoji} ${c.title}`);
-    const couponLine =
-      claimedTitles.length > 0
-        ? claimedTitles.join(', ')
-        : '🎂 မွေးနေ့ VIP ကူပွန် အကုန်လုံး ယူမယ်! ✨';
-    const fullText = `🎂 Happy Birthday ပြန်စာ (${wetMaGyiConfig.recipientName} 🐷💖)\n💌 ပြန်စာ — "${message}"\n🎟️ ယူထားသော ကူပွန် — ${couponLine}`;
-    return `https://t.me/${wetMaGyiConfig.telegramUsername}?text=${encodeURIComponent(fullText)}`;
-  };
-
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleaned = reply.trim();
@@ -69,16 +57,13 @@ export default function FoodieCouponsAndLetter() {
     setSending(false);
     setAutoDelivered(ok);
     setSentReply(cleaned);
+    setReply('');
     confetti({
       particleCount: 70,
       spread: 75,
       origin: { y: 0.7 },
       colors: ['#ff8fb1', '#fbbf24', '#f43f8e'],
     });
-    if (!ok) {
-      const tgUrl = buildTelegramUrl(cleaned);
-      window.open(tgUrl, '_blank', 'noopener,noreferrer');
-    }
   };
 
   return (
@@ -171,19 +156,17 @@ export default function FoodieCouponsAndLetter() {
             >
               <p className="text-xs font-extrabold text-emerald-700">
                 {autoDelivered
-                  ? '✅ ဝက်ကြီး Telegram ဆီ အလိုအလျောက် ပို့ပြီးပါပြီ! 💌✈️'
-                  : 'ဝက်မကြီးရဲ့ မွေးနေ့ပြန်စာ အဆင်သင့်ဖြစ်ပါပြီ ♥'}
+                  ? '✅ ဝက်ကြီးဆီ ပြန်စာ ပို့ပြီးပါပြီ! 💌✨'
+                  : '💌 ဝက်မကြီးရဲ့ မွေးနေ့ပြန်စာ သိမ်းဆည်းပြီးပါပြီ ♥'}
               </p>
               <p className="text-sm font-extrabold text-[#4a1530]">“{sentReply}”</p>
-              <a
-                href={buildTelegramUrl(sentReply)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#229ED9] to-[#0ea5e9] px-5 py-2.5 text-[11px] font-extrabold text-white shadow-sm shadow-sky-200 transition hover:brightness-105"
+              <button
+                type="button"
+                onClick={() => setSentReply('')}
+                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-emerald-200 bg-white px-4 py-2 text-[11px] font-extrabold text-emerald-700 shadow-xs transition hover:bg-emerald-50"
               >
-                <Send className="h-3.5 w-3.5" />
-                ✈️ ဝက်ကြီး Telegram Chat ဖွင့်ပြီး ထပ်ပြောမယ် 💌
-              </a>
+                ✍️ နောက်ထပ် စာထပ်ပို့မယ်
+              </button>
             </motion.div>
           ) : (
             <form onSubmit={handleSend} className="mt-4 space-y-2.5">
@@ -197,10 +180,10 @@ export default function FoodieCouponsAndLetter() {
               <button
                 type="submit"
                 disabled={sending}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#229ED9] via-[#ec4899] to-[#f43f8e] px-6 py-3 text-xs font-extrabold text-white shadow-lg shadow-pink-200 disabled:opacity-65"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#fb7185] via-[#ec4899] to-[#f43f8e] px-6 py-3 text-xs font-extrabold text-white shadow-lg shadow-pink-200 disabled:opacity-65"
               >
                 <Send className="h-3.5 w-3.5" />
-                {sending ? 'ပို့နေပါပြီ... ✈️' : 'ဝက်ကြီး Telegram ဆီ ပြန်စာပို့လိုက်မယ် ✈️💌'}
+                {sending ? 'ပို့နေပါပြီ... 💌' : 'ဝက်ကြီးဆီ ပြန်စာပို့လိုက်မယ် 💌✨'}
               </button>
             </form>
           )}

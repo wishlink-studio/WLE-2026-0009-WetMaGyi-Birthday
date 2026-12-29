@@ -22,7 +22,6 @@ export const wetMaGyiConfig = {
   recipientName: 'ဝက်မကြီး',
   senderName: 'မင်းကိုအချစ်ဆုံး ဝက်ကြီး',
   coupleTitle: 'ဝက်ကြီး ♥ ဝက်မကြီး',
-  telegramUsername: 'lynx201',
   birthdayDateLabel: '30 December • Happy Birthday 🎂',
   heroSubtitle: 'ကမ္ဘာပေါ်မှာ အစားအသောက်အချစ်ဆုံးနဲ့ ဝက်ကြီးရဲ့ အချစ်ရဆုံး ဝက်မကြီးအတွက် မွေးနေ့လက်ဆောင် 🐷💖',
   gatePhoto: `${basePath}/images/foodie-2-cake-boba.jpg`,
